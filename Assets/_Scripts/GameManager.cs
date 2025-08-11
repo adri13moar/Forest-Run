@@ -10,10 +10,11 @@ using UnityEngine.Assertions.Must;
 public class GameManager : MonoBehaviour
 {
     private PlayerControllerLateralScroll playerLateralScrollScript;
+    private DodgeObstaclesUIHandler dodgeObstaclesUIHandlerScript;
     private AudioManager audioManagerScript;
-    [SerializeField] private GameObject gameUI;
     [SerializeField] private GameObject[] obstaclePrefab;
     [SerializeField] private GameObject[] powerupPrefab;
+    [SerializeField] private GameObject gameTitleScreen;
     [SerializeField] public TextMeshProUGUI speedText;
     [SerializeField] private TextMeshProUGUI scoreText;
     [SerializeField] private GameObject gameOverScreen;
@@ -70,7 +71,7 @@ public class GameManager : MonoBehaviour
 
     public bool GetGameOver()
     {
-        return gameOver;   
+        return gameOver;
     }
 
     public bool GetIsGameActive()
@@ -83,14 +84,19 @@ public class GameManager : MonoBehaviour
     {
         GameObject playerObject = GameObject.FindWithTag("Player");
         playerLateralScrollScript = playerObject.GetComponent<PlayerControllerLateralScroll>();
+        GameObject canvasObject = GameObject.Find("Canvas");
+        dodgeObstaclesUIHandlerScript = canvasObject.GetOrAddComponent<DodgeObstaclesUIHandler>();
         GameObject audioManager = GameObject.Find("AudioManager");
         audioManagerScript = audioManager.GetComponent<AudioManager>();
+
+        dodgeObstaclesUIHandlerScript.gameTitleScreen.SetActive(true);
+        dodgeObstaclesUIHandlerScript.mainMenuButton.SetActive(true);
     }
 
     void Update()
     {
         UpdateUI();
-        if (playerLateralScrollScript.GetIsCarDestroyed())
+        if (playerLateralScrollScript.GetIsCarDestroyed() && isGameActive)
         {
             GameOverProcedure();
         }
@@ -98,7 +104,8 @@ public class GameManager : MonoBehaviour
 
     public void StartGame()
     {
-        ShowUI();
+        //dodgeObstaclesUIHandlerScript.ShowUI();
+        //dodgeObstaclesUIHandlerScript.mainMenuButton.SetActive(false);
 
         isGameActive = true;
         playerLateralScrollScript.fuelCurrent = playerLateralScrollScript.GetFuelMax();
@@ -164,7 +171,7 @@ public class GameManager : MonoBehaviour
     }
 
     private Vector3 GetRandomSpawnPosition()
-    {     
+    {
         float newPositionZ;
         int maxAttempts = 10;
         int attempts = 0;
@@ -242,7 +249,7 @@ public class GameManager : MonoBehaviour
     private void UpdateScoreText(int score)
     {
         scoreText.text = "Score: " + score;
-        yourScoreText.text = "Your score: \n" + score;        
+        yourScoreText.text = "Your score: \n" + score;
     }
 
     private void UpdateFuelBar()
@@ -260,22 +267,13 @@ public class GameManager : MonoBehaviour
         bombIndicator.gameObject.SetActive(playerLateralScrollScript.GetHasBomb());
     }
 
-    private void ShowUI()
-    {
-        gameUI.SetActive(true);
-    }
-
     private void UpdateUI()
     {
+        dodgeObstaclesUIHandlerScript.playerNameText.text = MainManager.Instance.playerName;
         UpdateScoreText(score);
         UpdateSpeedText(horizonSpeed);
         UpdateFuelBar();
         UpdateBombIndicator();
-    }
-
-    private void HideUI()
-    {
-        gameUI.SetActive(false);
     }
 
     public void GameOverProcedure()
@@ -283,10 +281,23 @@ public class GameManager : MonoBehaviour
         Debug.Log("Game Over!");
         isGameActive = false;
         gameOver = true;
-        HideUI();
+        dodgeObstaclesUIHandlerScript.HideUI();
         CancelInvoke(nameof(IncreaseSpeed));
         CancelInvoke(nameof(IncreaseObstacleSpawnRate));
         gameOverScreen.SetActive(true);
+        dodgeObstaclesUIHandlerScript.mainMenuButton.SetActive(true);
         audioManagerScript.stopBackgroundMusic();
+        SetHighScores();
+        MainManager.Instance.SaveScores();
+    }
+
+    public void SetHighScores()
+    {
+        if (score > MainManager.Instance.highScore)
+        {
+            MainManager.Instance.highScorePlayerName = MainManager.Instance.playerName;
+            MainManager.Instance.highScore = score;
+            MainManager.Instance.highSpeed = (int)horizonSpeed;
+        }        
     }
 }
