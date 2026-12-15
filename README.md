@@ -1,6 +1,6 @@
 # Forest Run
 
-Forest Run is a Unity 3D arcade driving prototype. Steer through an endless run, avoid obstacles, collect power-ups, and try to beat the saved high score as the pace increases.
+Forest Run is a junior educational project for becoming familiar with programming fundamentals and object-oriented programming (OOP), built as a Unity 3D arcade driving prototype. Steer through an endless run, avoid obstacles, collect power-ups, and try to beat the saved high score as the pace increases.
 
 ## Requirements
 
